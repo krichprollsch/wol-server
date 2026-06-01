@@ -1,0 +1,84 @@
+package views
+
+// DashboardData carries the state for the main dashboard page.
+type DashboardData struct {
+	MACAddress    string
+	BroadcastAddr string
+	WOLPort       string
+	HasMAC        bool
+}
+
+// DashboardPage is the full-page render for GET / (when a user exists and is
+// authenticated).
+templ DashboardPage(data DashboardData, flash FlashData) {
+	@Layout(true, flash) {
+		@DashboardContent(data)
+	}
+}
+
+// DashboardContent is the dashboard fragment (used both for full page render
+// and as a potential htmx target).
+templ DashboardContent(data DashboardData) {
+	<hgroup>
+		<h2>Dashboard</h2>
+		<p>Wake your PC from anywhere on the LAN.</p>
+	</hgroup>
+
+	if !data.HasMAC {
+		<article style="border-left: 4px solid #f59e0b; background: #fffbeb; color: #92400e; padding: 0.75rem 1rem; margin-bottom: 1rem;">
+			<strong>Configure a MAC address</strong> in
+			<a href="/settings">Settings</a> to start using Wake-on-LAN.
+		</article>
+	}
+
+	<article>
+		<header><strong>Configuration</strong></header>
+		<table>
+			<tr>
+				<th>MAC Address</th>
+				<td>{ data.MACAddress }</td>
+			</tr>
+			<tr>
+				<th>Broadcast</th>
+				<td>{ data.BroadcastAddr }</td>
+			</tr>
+			<tr>
+				<th>Port</th>
+				<td>{ data.WOLPort }</td>
+			</tr>
+		</table>
+	</article>
+
+	<button
+		type="button"
+		hx-post="/api/wake"
+		hx-target="#wake-status"
+		hx-swap="innerHTML"
+		disabled?={ !data.HasMAC }
+	>
+		Wake PC
+	</button>
+
+	<div id="wake-status"></div>
+
+	<nav>
+		<ul>
+			<li><a href="/settings" role="button" class="secondary">Settings</a></li>
+			<li><a href="/apikey" role="button" class="secondary">API Keys</a></li>
+		</ul>
+	</nav>
+}
+
+// WakeStatus renders the result of a wake attempt, swapped into #wake-status
+// by the htmx response.
+templ WakeStatus(success bool, message string) {
+	if success {
+		<article style="border-left: 4px solid #22c55e; background: #f0fdf4; color: #166534; padding: 0.75rem 1rem; margin-top: 1rem;">
+			{ message }
+		</article>
+	} else {
+		<article style="border-left: 4px solid #ef4444; background: #fef2f2; color: #991b1b; padding: 0.75rem 1rem; margin-top: 1rem;">
+			{ message }
+		</article>
+	}
+}

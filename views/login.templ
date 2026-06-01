@@ -1,0 +1,43 @@
+package views
+
+// LoginData carries the state for the login page.
+type LoginData struct {
+	Error string
+}
+
+// LoginPage is the full-page render for GET /login.
+templ LoginPage(data LoginData) {
+	@Layout(false, FlashData{}) {
+		<article style="max-width: 28rem; margin: 4rem auto;">
+			<hgroup>
+				<h2>Sign In</h2>
+				<p>Enter your credentials to access the WOL Server.</p>
+			</hgroup>
+			@LoginForm(data)
+		</article>
+	}
+}
+
+// LoginForm is the login form fragment.
+// htmx posts to /api/login. On success the server returns HX-Redirect to /.
+// On error the server swaps this form with an error message.
+templ LoginForm(data LoginData) {
+	<form hx-post="/api/login" hx-target="this" hx-swap="outerHTML">
+		if data.Error != "" {
+			<article style="padding: 0.5rem 0.75rem; margin-bottom: 1rem; background: #fef2f2; color: #991b1b;">
+				<small>{ data.Error }</small>
+			</article>
+		}
+		<fieldset>
+			<label>
+				Username
+				<input type="text" name="username" placeholder="admin" required autocomplete="username"/>
+			</label>
+			<label>
+				Password
+				<input type="password" name="password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" required autocomplete="current-password"/>
+			</label>
+		</fieldset>
+		<button type="submit">Sign In</button>
+	</form>
+}

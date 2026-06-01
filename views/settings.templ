@@ -1,0 +1,97 @@
+package views
+
+// SettingsData carries the state for the config editor form.
+type SettingsData struct {
+	MACAddress      string
+	BroadcastAddr   string
+	WOLPort         string
+	SessionTTLHours string
+	APIKeyTTLDays   string
+	Error           string
+	Success         string
+}
+
+// SettingsPage is the full-page render for GET /settings.
+templ SettingsPage(data SettingsData, flash FlashData) {
+	@Layout(true, flash) {
+		<hgroup>
+			<h2>Settings</h2>
+			<p>Configure Wake-on-LAN and session parameters.</p>
+		</hgroup>
+		@SettingsForm(data)
+	}
+}
+
+// SettingsForm is the config editor form fragment.
+// htmx PUTs to /api/config. On success the form is swapped with the saved
+// values and a flash message. On error the form is swapped with validation
+// messages.
+templ SettingsForm(data SettingsData) {
+	<form hx-put="/api/config" hx-target="this" hx-swap="outerHTML">
+		if data.Error != "" {
+			<article style="padding: 0.5rem 0.75rem; margin-bottom: 1rem; background: #fef2f2; color: #991b1b;">
+				<small>{ data.Error }</small>
+			</article>
+		}
+		if data.Success != "" {
+			<article style="padding: 0.5rem 0.75rem; margin-bottom: 1rem; background: #f0fdf4; color: #166534;">
+				<small>{ data.Success }</small>
+			</article>
+		}
+
+		<fieldset>
+			<label>
+				MAC Address
+				<input
+					type="text"
+					name="mac_address"
+					value={ data.MACAddress }
+					placeholder="AA:BB:CC:DD:EE:FF"
+					pattern="^([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}$"
+					title="Six hex byte pairs separated by colons or dashes, e.g. AA:BB:CC:DD:EE:FF or AA-BB-CC-DD-EE-FF"
+				/>
+			</label>
+			<label>
+				Broadcast Address
+				<input
+					type="text"
+					name="broadcast_addr"
+					value={ data.BroadcastAddr }
+					placeholder="255.255.255.255"
+				/>
+			</label>
+			<label>
+				WOL Port
+				<input
+					type="number"
+					name="wol_port"
+					value={ data.WOLPort }
+					min="1"
+					max="65535"
+					placeholder="9"
+				/>
+			</label>
+			<label>
+				Session TTL (hours)
+				<input
+					type="number"
+					name="session_ttl_hours"
+					value={ data.SessionTTLHours }
+					min="0"
+					placeholder="168"
+				/>
+			</label>
+			<label>
+				API Key TTL (days, 0 = never expires)
+				<input
+					type="number"
+					name="api_key_ttl_days"
+					value={ data.APIKeyTTLDays }
+					min="0"
+					placeholder="0"
+				/>
+			</label>
+		</fieldset>
+		<button type="submit">Save</button>
+	</form>
+}

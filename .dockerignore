@@ -1,0 +1,42 @@
+# Git
+.git
+.gitignore
+
+# Go build cache & artifacts
+go/pkg
+go/bin
+*.out
+*.test
+*.prof
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Database (local dev)
+*.db
+*.db-*
+*.db-shm
+*.db-wal
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+.dockerignore
+Dockerfile
+compose.yaml
+compose.*.yaml
+
+# Docs
+README.md
+PLAN.md

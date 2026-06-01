@@ -1,0 +1,91 @@
+package views
+
+// FlashData carries a message to display in the flash banner.
+// Type is either "success" or "error".
+type FlashData struct {
+	Message string
+	Type    string
+}
+
+// flashInner renders the flash message content inside a styled article.
+// Shared between the inline flash (in Layout) and OOB flash fragments.
+templ flashInner(flash FlashData) {
+	if flash.Message != "" {
+		if flash.Type == "error" {
+			<article style="border-left: 4px solid #ef4444; background: #fef2f2; color: #991b1b; padding: 0.75rem 1rem; margin-bottom: 1rem;">
+				{ flash.Message }
+			</article>
+		} else {
+			<article style="border-left: 4px solid #22c55e; background: #f0fdf4; color: #166534; padding: 0.75rem 1rem; margin-bottom: 1rem;">
+				{ flash.Message }
+			</article>
+		}
+	}
+}
+
+// flashAlert renders the #flash container for inline inclusion in Layout.
+templ flashAlert(flash FlashData) {
+	<div id="flash">
+		@flashInner(flash)
+	</div>
+}
+
+// FlashOOB renders a flash fragment suitable for hx-swap-oob responses.
+// Handlers include this alongside the main swap target to update the flash
+// area without replacing the entire page.
+templ FlashOOB(flash FlashData) {
+	<div id="flash" hx-swap-oob="true">
+		@flashInner(flash)
+	</div>
+}
+
+// Layout is the base HTML shell. Every full-page render wraps its content
+// inside this template.
+templ Layout(authenticated bool, flash FlashData) {
+	<!DOCTYPE html>
+	<html lang="en">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			<title>WOL Server</title>
+			<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css"/>
+			<script src="https://unpkg.com/htmx.org@2/dist/htmx.min.js">
+			</script>
+			<style>
+				:root {
+					--pico-primary: #f7d046;
+					--pico-primary-hover: #e5c03a;
+					--pico-primary-background: #f7d046;
+					--pico-primary-inverse: #1c1917;
+					--pico-font-family: "Inter Variable", system-ui, -apple-system, sans-serif;
+					--pico-border-radius: 6px;
+					--pico-background-color: #fafaf9;
+				}
+				body > nav {
+					border-bottom: 1px solid var(--pico-muted-border-color);
+					padding: 0.75rem 1rem;
+				}
+			</style>
+		</head>
+		<body>
+			<nav>
+				<ul>
+					<li><a href="/"><strong>WOL Server</strong></a></li>
+				</ul>
+				<ul>
+					if authenticated {
+						<li><a href="/settings">Settings</a></li>
+						<li><a href="/apikey">API Keys</a></li>
+						<li><a href="/logout">Logout</a></li>
+					} else {
+						<li><a href="/login">Login</a></li>
+					}
+				</ul>
+			</nav>
+			<main class="container">
+				@flashAlert(flash)
+				{ children... }
+			</main>
+		</body>
+	</html>
+}

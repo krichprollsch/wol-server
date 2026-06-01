@@ -1,0 +1,109 @@
+package views
+
+import "fmt"
+
+// APIKeyRow represents a single API key displayed in the table.
+// HashSuffix is the last 8 hex characters of the SHA-256 hash (fingerprint).
+type APIKeyRow struct {
+	ID         int64
+	Label      string
+	CreatedAt  string
+	HashSuffix string
+}
+
+// APIKeySectionData carries the state for the API key management section.
+type APIKeySectionData struct {
+	Keys    []APIKeyRow
+	NewKey  string
+	NewLabel string
+	Error   string
+}
+
+// APIKeysPage is the full-page render for GET /apikey.
+templ APIKeysPage(data APIKeySectionData, flash FlashData) {
+	@Layout(true, flash) {
+		<hgroup>
+			<h2>API Keys</h2>
+			<p>Manage API keys for programmatic access.</p>
+		</hgroup>
+		@APIKeySection(data)
+	}
+}
+
+// APIKeySection is the API key management fragment, swapped by htmx on
+// generate and delete operations.
+templ APIKeySection(data APIKeySectionData) {
+	if data.Error != "" {
+		<article style="padding: 0.5rem 0.75rem; margin-bottom: 1rem; background: #fef2f2; color: #991b1b;">
+			<small>{ data.Error }</small>
+		</article>
+	}
+
+	if data.NewKey != "" {
+		<article id="new-key-display" style="border-left: 4px solid #22c55e; background: #f0fdf4; color: #166534; padding: 0.75rem 1rem; margin-bottom: 1rem;">
+			<header><strong>Key generated — copy it now. It won't be shown again.</strong></header>
+			<div style="display: flex; gap: 0.5rem; align-items: center;">
+				<kbd style="flex: 1; font-size: 0.875rem; word-break: break-all;">{ data.NewKey }</kbd>
+				<button
+					type="button"
+					style="flex-shrink: 0;"
+					onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent.trim())"
+				>
+					Copy
+				</button>
+			</div>
+			<footer>
+				<small>Label: <em>{ data.NewLabel }</em></small>
+			</footer>
+		</article>
+	}
+
+	<button
+		type="button"
+		hx-post="/api/apikey"
+		hx-target="#apikey-section"
+		hx-swap="innerHTML"
+	>
+		Generate New Key
+	</button>
+
+	if len(data.Keys) > 0 {
+		<figure>
+			<table>
+				<thead>
+					<tr>
+						<th>Label</th>
+						<th>Created</th>
+						<th>Fingerprint</th>
+						<th></th>
+					</tr>
+				</thead>
+				<tbody>
+					for _, key := range data.Keys {
+						<tr>
+							<td>{ key.Label }</td>
+							<td>{ key.CreatedAt }</td>
+							<td>
+								<code>{ key.HashSuffix }</code>
+							</td>
+							<td>
+								<button
+									type="button"
+									class="secondary"
+									hx-delete={ fmt.Sprintf("/api/apikey/%d", key.ID) }
+									hx-target="#apikey-section"
+									hx-swap="innerHTML"
+									hx-confirm="Delete this API key?"
+								>
+									Delete
+								</button>
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</figure>
+	} else {
+		<p><em>No API keys created yet.</em></p>
+	}
+}

@@ -1,0 +1,44 @@
+package views
+
+// SetupData carries the state for the first-run admin creation page.
+type SetupData struct {
+	Error string
+}
+
+// SetupPage is the full-page render for GET / (when no user exists).
+// It embeds the setup form inside the base layout.
+templ SetupPage(data SetupData) {
+	@Layout(false, FlashData{}) {
+		<article style="max-width: 28rem; margin: 4rem auto;">
+			<hgroup>
+				<h2>Welcome</h2>
+				<p>Create the first admin account to get started.</p>
+			</hgroup>
+			@SetupForm(data)
+		</article>
+	}
+}
+
+// SetupForm is the admin creation form fragment.
+// htmx posts to /api/setup. On success the server returns HX-Redirect to /.
+// On error the server swaps this form with an error message.
+templ SetupForm(data SetupData) {
+	<form hx-post="/api/setup" hx-target="this" hx-swap="outerHTML">
+		if data.Error != "" {
+			<article style="padding: 0.5rem 0.75rem; margin-bottom: 1rem; background: #fef2f2; color: #991b1b;">
+				<small>{ data.Error }</small>
+			</article>
+		}
+		<fieldset>
+			<label>
+				Username
+				<input type="text" name="username" placeholder="admin" required autocomplete="username"/>
+			</label>
+			<label>
+				Password
+				<input type="password" name="password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" required autocomplete="new-password"/>
+			</label>
+		</fieldset>
+		<button type="submit">Create Admin</button>
+	</form>
+}
