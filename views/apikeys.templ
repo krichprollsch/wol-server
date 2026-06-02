@@ -33,6 +33,7 @@ templ APIKeysPage(data APIKeySectionData, flash FlashData) {
 // APIKeySection is the API key management fragment, swapped by htmx on
 // generate and delete operations.
 templ APIKeySection(data APIKeySectionData) {
+	<div id="apikey-section">
 	if data.Error != "" {
 		<article style="padding: 0.5rem 0.75rem; margin-bottom: 1rem; background: #fef2f2; color: #991b1b;">
 			<small>{ data.Error }</small>
@@ -62,7 +63,7 @@ templ APIKeySection(data APIKeySectionData) {
 		type="button"
 		hx-post="/api/apikey"
 		hx-target="#apikey-section"
-		hx-swap="innerHTML"
+		hx-swap="outerHTML"
 	>
 		Generate New Key
 	</button>
@@ -92,7 +93,7 @@ templ APIKeySection(data APIKeySectionData) {
 									class="secondary"
 									hx-delete={ fmt.Sprintf("/api/apikey/%d", key.ID) }
 									hx-target="#apikey-section"
-									hx-swap="innerHTML"
+									hx-swap="outerHTML"
 									hx-confirm="Delete this API key?"
 								>
 									Delete
@@ -106,4 +107,5 @@ templ APIKeySection(data APIKeySectionData) {
 	} else {
 		<p><em>No API keys created yet.</em></p>
 	}
+	</div>
 }
